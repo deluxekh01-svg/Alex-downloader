@@ -52,35 +52,35 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ស៊ុមភ្លើង RGB LED រត់ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
-        body::before {
-            content: "";
-            position: absolute;
-            inset: 0px;
-            border: 4px solid transparent;
-            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            animation: rgbGlow 4s linear infinite;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំងនៅកណ្ដាល */
+        /* ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានស៊ុមខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .glass-container {
             width: 90%;
             max-width: 420px;
             padding: 22px 18px;
             border-radius: 18px;
-            background: rgba(15, 12, 30, 0.15);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            background: rgba(15, 12, 30, 0.25);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid transparent;
+            position: relative;
+            background-clip: padding-box;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             text-align: center;
             color: white;
             z-index: 10;
+        }
+
+        .glass-container::after {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 20px;
+            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: rgbGlow 4s linear infinite;
+            pointer-events: none;
         }
 
         h1 {
@@ -94,11 +94,11 @@ HTML_TEMPLATE = """
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.05);
             padding: 7px 10px;
             border-radius: 10px;
             margin-bottom: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .badge {
@@ -107,7 +107,7 @@ HTML_TEMPLATE = """
             color: #fbbf24;
         }
 
-        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
         .settings-btn {
             background: rgba(15, 12, 30, 0.2);
             backdrop-filter: blur(4px);
@@ -124,22 +124,25 @@ HTML_TEMPLATE = """
             transition: 0.3s;
         }
 
-        .settings-btn::before {
+        .settings-btn::after {
             content: "";
             position: absolute;
             inset: -2px;
             border-radius: 10px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            z-index: -1;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
             animation: rgbGlow 4s linear infinite;
+            pointer-events: none;
         }
 
         input[type="text"] {
             width: 100%;
             padding: 12px 14px;
             border-radius: 10px;
-            background: rgba(10, 8, 20, 0.25);
-            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            background: rgba(10, 8, 20, 0.3);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
             color: white;
             font-size: 13px;
             outline: none;
@@ -152,7 +155,7 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
@@ -172,14 +175,17 @@ HTML_TEMPLATE = """
             margin-bottom: 12px;
         }
 
-        .download-btn::before {
+        .download-btn::after {
             content: "";
             position: absolute;
             inset: -2px;
             border-radius: 12px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            z-index: -1;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
             animation: rgbGlow 4s linear infinite;
+            pointer-events: none;
         }
 
         .download-btn:hover:not(:disabled) {
@@ -211,13 +217,13 @@ HTML_TEMPLATE = """
 
         .status-pill {
             display: inline-block;
-            background: rgba(0, 0, 0, 0.15);
+            background: rgba(0, 0, 0, 0.2);
             padding: 4px 10px;
             border-radius: 12px;
             font-size: 11px;
             color: #cbd5e1;
             margin-bottom: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .result-container {
