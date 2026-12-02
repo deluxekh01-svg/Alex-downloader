@@ -1,15 +1,9 @@
 import os
 import uuid
 import threading
-import requests
-from flask import Flask, render_template_string, request, jsonify, send_file
+from flask import Flask, render_template_string, request, jsonify
 
 app = Flask(__name__)
-
-DOWNLOAD_FOLDER = "temp_downloads"
-os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
-
-tasks = {}
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
@@ -276,7 +270,7 @@ HTML_TEMPLATE = """
             }
         }
 
-        function startDownload() {
+        async function startDownload() {
             const url = document.getElementById('urlInput').value.trim();
             if (!url) {
                 alert("សូមបញ្ចូល Link TikTok ជាមុនសិន!");
@@ -285,124 +279,59 @@ HTML_TEMPLATE = """
 
             document.getElementById('dlBtn').disabled = true;
             document.getElementById('resultContainer').innerHTML = '';
-            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំពុងតភ្ជាប់...";
-            document.getElementById('progressBar').style.width = "40%";
+            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំពុងតភ្ជាប់ទៅកាន់ TikTok...";
+            document.getElementById('progressBar').style.width = "50%";
 
-            fetch('/start_download', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url: url })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (!data.task_id) {
-                    throw new Error(data.error || "មានបញ្ហាពេលចាប់ផ្ដើម");
-                }
-                const taskId = data.task_id;
-                const interval = setInterval(() => {
-                    fetch(`/status/${taskId}`)
-                        .then(res => res.json())
-                        .then(statusData => {
-                            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ " + statusData.message;
+            try {
+                // ប្រើប្រាស់ Public Downloader Endpoint ដ៏មានស្ថេរភាពខ្ពស់
+                const response = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
+                const resData = await response.json();
 
-                            if (statusData.status === 'done') {
-                                clearInterval(interval);
-                                document.getElementById('progressBar').style.width = "100%";
-                                document.getElementById('dlBtn').disabled = false;
-                                document.getElementById('urlInput').value = "";
+                if (resData.code === 0 && resData.data) {
+                    const data = resData.data;
+                    document.getElementById('progressBar').style.width = "100%";
+                    document.getElementById('statusPill').innerText = "ស្ថានភាព៖ ទាញយកបានสำเร็จ!";
+                    document.getElementById('dlBtn').disabled = false;
+                    document.getElementById('urlInput').value = "";
 
-                                let html = '';
-                                statusData.files.forEach((file, index) => {
-                                    let label = `🎬 ទាញយកវីដេអូ No Watermark (HD)`;
-                                    if (file.type === 'photo') {
-                                        label = `🖼️ ទាញយករូបភាពទី ${index + 1} (HD)`;
-                                    } else if (file.type === 'story') {
-                                        label = `📱 ទាញយក Story TikTok (HD)`;
-                                    }
-                                    html += `<a class="save-link" href="${file.download_url}" target="_blank">${label}</a>`;
-                                });
-                                document.getElementById('resultContainer').innerHTML = html;
-
-                            } else if (statusData.status === 'error') {
-                                clearInterval(interval);
-                                document.getElementById('progressBar').style.width = "0%";
-                                document.getElementById('dlBtn').disabled = false;
-                            }
+                    let html = '';
+                    // ពិនិត្យមើលថាតើជា រូបភាព (Photo Slideshow) ឬ វីដេអូ/Story
+                    if (data.images && data.images.length > 0) {
+                        data.images.forEach((imgUrl, index) => {
+                            html += `<a class="save-link" href="${imgUrl}" target="_blank">🖼️ ទាញយករូបភាពទី ${index + 1} (HD)</a>`;
                         });
-                }, 1000);
-            })
-            .catch(err => {
-                document.getElementById('dlBtn').disabled = false;
+                    } else {
+                        const videoUrl = data.play || data.wmplay;
+                        if (videoUrl) {
+                            html += `<a class="save-link" href="${videoUrl}" target="_blank">🎬 ទាញយកវីដេអូ / Story No Watermark (HD)</a>`;
+                        }
+                    }
+
+                    if (html) {
+                        document.getElementById('resultContainer').innerHTML = html;
+                    } else {
+                        throw new Error("រកមិនឃើញ Link សម្រាប់ Download ទេ។");
+                    }
+
+                } else {
+                    throw new Error("Link នេះមិនអាចទាញយកបានទេ (អាចជា Private ឬខុសទម្រង់)។");
+                }
+
+            } catch (err) {
                 document.getElementById('progressBar').style.width = "0%";
-                document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំហុសប្រព័ន្ធ";
-            });
+                document.getElementById('dlBtn').disabled = false;
+                document.getElementById('statusPill').innerText = "ស្ថានភាព៖ បរាជ័យ (សូមព្យាយាម Link ផ្សេង)";
+                alert("មានបញ្ហា៖ " + err.message);
+            }
         }
     </script>
 </body>
 </html>
 """
 
-def download_worker(task_id, url):
-    try:
-        tasks[task_id]["message"] = "កំពុងទាញទិន្នន័យតាមរយៈ API..."
-        
-        # ប្រើប្រាស់ TikTok Public API ជំនួស yt-dlp ដើម្បីការពារការប្លុក IP
-        api_url = f"https://www.tikwm.com/api/?url={url}"
-        headers = {'User-Agent': 'Mozilla/5.0'}
-        response = requests.get(api_url, headers=headers, timeout=15)
-        res_data = response.json()
-
-        if res_data.get("code") == 0:
-            data = res_data.get("data", {})
-            file_list = []
-            
-            # ពិនិត្យមើលថាតើជា រូបភាព (Images/Slideshow) ឬ វីដេអូ/Story
-            if "images" in data and data["images"]:
-                for idx, img_url in enumerate(data["images"]):
-                    file_list.append({"type": "photo", "download_url": img_url})
-            else:
-                # វីដេអូ ឬ Story No Watermark
-                video_url = data.get("play") or data.get("wmplay")
-                if video_url:
-                    file_type = "story" if "story" in url.lower() else "video"
-                    file_list.append({"type": file_type, "download_url": video_url})
-
-            if file_list:
-                tasks[task_id]["files"] = file_list
-                tasks[task_id]["status"] = "done"
-                tasks[task_id]["message"] = "រួចរាល់ (ជោគជ័យ)"
-            else:
-                raise Exception("រកមិនឃើញ Link ទាញយកទេ។")
-        else:
-            raise Exception("មិនអាចទាញទិន្នន័យពី Link นี้បានទេ។")
-
-    except Exception as e:
-        tasks[task_id]["status"] = "error"
-        tasks[task_id]["message"] = "បរាជ័យ (សូមព្យាយាមម្តងទៀត)"
-
 @app.route('/')
 def index():
     return render_template_string(HTML_TEMPLATE)
-
-@app.route('/start_download', methods=['POST'])
-def start_download():
-    data = request.get_json()
-    url = data.get('url')
-    if not url:
-        return jsonify({"error": "សូមបញ្ចូល Link"}), 400
-        
-    task_id = str(uuid.uuid4())
-    tasks[task_id] = {
-        "status": "downloading",
-        "message": "កំពុងដំណើរការ...",
-        "files": []
-    }
-    threading.Thread(target=download_worker, args=(task_id, url), daemon=True).start()
-    return jsonify({"task_id": task_id})
-
-@app.route('/status/<task_id>')
-def status(task_id):
-    return jsonify(tasks.get(task_id, {"status": "error", "message": "កំហុស"}))
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
