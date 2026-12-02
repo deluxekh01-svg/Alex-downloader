@@ -109,7 +109,7 @@ HTML_TEMPLATE = """
 
         /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
         .settings-btn {
-            background: rgba(15, 12, 30, 0.2);
+            background: rgba(15, 12, 30, 0.1);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
@@ -160,7 +160,7 @@ HTML_TEMPLATE = """
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: rgba(15, 12, 30, 0.2);
+            background: rgba(15, 12, 30, 0.1);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
