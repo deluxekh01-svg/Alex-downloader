@@ -38,14 +38,15 @@ HTML_TEMPLATE = """
             background-repeat: no-repeat;
             padding: 15px;
             position: relative;
+            overflow-x: hidden;
         }
 
-        /* ស៊ុមភ្លើង RGB LED ៧ ពណ៌រត់ជុំវិញអេក្រង់ */
+        /* ស៊ុមភ្លើង RGB LED ព័ទ្ធជុំវិញអេក្រង់ល្មមស្អាត មិនហៀរខ្លាំង */
         body::before {
             content: "";
             position: fixed;
-            inset: 0;
-            border: 6px solid transparent;
+            inset: 3px;
+            border: 4px solid transparent;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
             -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
@@ -53,6 +54,7 @@ HTML_TEMPLATE = """
             animation: rgbGlow 4s linear infinite;
             pointer-events: none;
             z-index: 100;
+            border-radius: 14px;
         }
 
         @keyframes rgbGlow {
@@ -60,34 +62,33 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ប្រអប់កញ្ចក់ថ្លាពិតៗ (Glassmorphism) */
+        /* ប្រអប់កញ្ចក់ថ្លាជាងមុន (Ultra Clear Glassmorphism) */
         .glass-container {
             width: 100%;
-            max-width: 500px;
-            padding: 25px 20px;
-            border-radius: 20px;
-            background: rgba(18, 12, 36, 0.5);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 2px solid #00ffff;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            max-width: 480px;
+            padding: 24px 20px;
+            border-radius: 18px;
+            background: rgba(15, 12, 30, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(0, 255, 255, 0.6);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             text-align: center;
             color: white;
             animation: borderPulse 4s linear infinite;
         }
 
         @keyframes borderPulse {
-            0% { border-color: #ff0055; box-shadow: 0 0 20px rgba(255, 0, 85, 0.4); }
-            25% { border-color: #00ff66; box-shadow: 0 0 20px rgba(0, 255, 102, 0.4); }
-            50% { border-color: #00ffff; box-shadow: 0 0 20px rgba(0, 255, 255, 0.4); }
-            75% { border-color: #aa00ff; box-shadow: 0 0 20px rgba(170, 0, 255, 0.4); }
-            100% { border-color: #ff0055; box-shadow: 0 0 20px rgba(255, 0, 85, 0.4); }
+            0% { border-color: rgba(255, 0, 85, 0.7); box-shadow: 0 0 15px rgba(255, 0, 85, 0.3); }
+            33% { border-color: rgba(0, 255, 102, 0.7); box-shadow: 0 0 15px rgba(0, 255, 102, 0.3); }
+            66% { border-color: rgba(0, 255, 255, 0.7); box-shadow: 0 0 15px rgba(0, 255, 255, 0.3); }
+            100% { border-color: rgba(255, 0, 85, 0.7); box-shadow: 0 0 15px rgba(255, 0, 85, 0.3); }
         }
 
         h1 {
             font-size: 20px;
-            margin-bottom: 15px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            margin-bottom: 14px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
         }
 
         .top-bar {
@@ -95,12 +96,12 @@ HTML_TEMPLATE = """
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.08);
-            padding: 8px 14px;
-            border-radius: 12px;
-            margin-bottom: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .badge {
@@ -110,58 +111,58 @@ HTML_TEMPLATE = """
         }
 
         .settings-btn {
-            background: rgba(123, 44, 191, 0.65);
+            background: rgba(123, 44, 191, 0.5);
             color: white;
-            border: 1px solid #00ffff;
-            padding: 6px 12px;
-            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 255, 0.7);
+            padding: 5px 10px;
+            border-radius: 7px;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             transition: 0.3s;
         }
 
         .settings-btn:hover {
-            background: #3a86ff;
-            box-shadow: 0 0 12px #00ffff;
+            background: rgba(58, 134, 255, 0.8);
+            box-shadow: 0 0 10px #00ffff;
         }
 
         input[type="text"] {
             width: 100%;
-            padding: 13px 15px;
-            border-radius: 12px;
-            background: rgba(15, 12, 30, 0.6);
-            border: 2px solid #8a2be2;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(10, 8, 20, 0.45);
+            border: 1.5px solid rgba(138, 43, 226, 0.8);
             color: white;
-            font-size: 14px;
+            font-size: 13px;
             outline: none;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
             transition: 0.3s;
         }
 
         input[type="text"]:focus {
             border-color: #00ffff;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
         .download-btn {
             width: 100%;
-            padding: 13px;
-            border-radius: 12px;
+            padding: 12px;
+            border-radius: 10px;
             background: linear-gradient(90deg, #2563eb, #0ea5e9);
             color: white;
             font-size: 15px;
             font-weight: 700;
-            border: 2px solid #00ffff;
+            border: 1.5px solid #00ffff;
             cursor: pointer;
             transition: 0.3s;
-            box-shadow: 0 0 15px rgba(14, 165, 233, 0.5);
-            margin-bottom: 15px;
+            box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+            margin-bottom: 14px;
         }
 
         .download-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
         }
 
         .download-btn:disabled {
@@ -171,11 +172,11 @@ HTML_TEMPLATE = """
 
         .progress-wrapper {
             width: 100%;
-            height: 12px;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 8px;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 6px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             margin-bottom: 10px;
         }
 
@@ -188,21 +189,21 @@ HTML_TEMPLATE = """
 
         .status-pill {
             display: inline-block;
-            background: rgba(0, 0, 0, 0.45);
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
             color: #cbd5e1;
-            margin-bottom: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .result-container {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-top: 12px;
-            max-height: 180px;
+            margin-top: 10px;
+            max-height: 160px;
             overflow-y: auto;
         }
 
@@ -210,12 +211,12 @@ HTML_TEMPLATE = """
             display: block;
             background: linear-gradient(90deg, #10b981, #059669);
             color: white;
-            padding: 10px;
-            border-radius: 10px;
+            padding: 9px;
+            border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
-            font-size: 13px;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            font-size: 12px;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
             transition: 0.3s;
         }
 
