@@ -52,7 +52,7 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ស៊ុមភ្លើង RGB LED រត់ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
+        /* 1. ស៊ុមភ្លើង RGB LED រត់ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
         body::before {
             content: "";
             position: absolute;
@@ -67,7 +67,7 @@ HTML_TEMPLATE = """
             z-index: 100;
         }
 
-        /* ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានស៊ុមខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* 2. ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានស៊ុមខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .glass-container {
             width: 90%;
             max-width: 420px;
@@ -122,7 +122,7 @@ HTML_TEMPLATE = """
             color: #fbbf24;
         }
 
-        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* 3. ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
         .settings-btn {
             background: rgba(15, 12, 30, 0.1);
             backdrop-filter: blur(4px);
@@ -170,7 +170,7 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* 4. ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
