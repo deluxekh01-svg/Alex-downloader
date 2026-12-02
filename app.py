@@ -52,7 +52,7 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* 1. ស៊ុមភ្លើង RGB LED រត់ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
+        /* 1. ស៊ុមភ្លើង RGB ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូលខាងក្រៅ */
         body::before {
             content: "";
             position: absolute;
@@ -67,7 +67,7 @@ HTML_TEMPLATE = """
             z-index: 100;
         }
 
-        /* 2. ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានស៊ុមខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* 2. ផ្ទាំងកញ្ចក់ថ្លាធំនៅកណ្ដាល មានស៊ុមខ្សែ RGB រត់ព័ទ្ធជុំវិញយ៉ាងច្បាស់ */
         .glass-container {
             width: 90%;
             max-width: 420px;
@@ -88,7 +88,7 @@ HTML_TEMPLATE = """
         .glass-container::after {
             content: "";
             position: absolute;
-            inset: -2px;
+            inset: -3px;
             border-radius: 20px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
             -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
