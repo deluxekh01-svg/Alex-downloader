@@ -52,33 +52,31 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* 1. ស៊ុមភ្លើង RGB ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូលខាងក្រៅ */
+        /* 1. ស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
         body::before {
             content: "";
             position: absolute;
-            inset: 0px;
-            border: 4px solid transparent;
-            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
+            inset: 0;
+            padding: 4px;
+            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
             mask-composite: exclude;
             animation: rgbGlow 4s linear infinite;
             pointer-events: none;
             z-index: 100;
         }
 
-        /* 2. ផ្ទាំងកញ្ចក់ថ្លាធំនៅកណ្ដាល មានស៊ុមខ្សែ RGB រត់ព័ទ្ធជុំវិញយ៉ាងច្បាស់ */
+        /* 2. ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .glass-container {
             width: 90%;
             max-width: 420px;
             padding: 22px 18px;
             border-radius: 18px;
-            background: rgba(15, 12, 30, 0.2);
+            background: rgba(15, 12, 30, 0.22);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            border: 2px solid transparent;
             position: relative;
-            background-clip: padding-box;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             text-align: center;
             color: white;
@@ -88,11 +86,12 @@ HTML_TEMPLATE = """
         .glass-container::after {
             content: "";
             position: absolute;
-            inset: -3px;
-            border-radius: 20px;
+            inset: 0;
+            border-radius: 18px;
+            padding: 2.5px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
             mask-composite: exclude;
             animation: rgbGlow 4s linear infinite;
             pointer-events: none;
@@ -122,31 +121,31 @@ HTML_TEMPLATE = """
             color: #fbbf24;
         }
 
-        /* 3. ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* 3. ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .settings-btn {
-            background: rgba(15, 12, 30, 0.1);
+            background: rgba(15, 12, 30, 0.15);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
-            border: 2px solid transparent;
+            border: none;
             border-radius: 8px;
-            padding: 6px 12px;
+            padding: 7px 12px;
             cursor: pointer;
             font-size: 11px;
             font-weight: 600;
             position: relative;
-            background-clip: padding-box;
             transition: 0.3s;
         }
 
         .settings-btn::after {
             content: "";
             position: absolute;
-            inset: -2px;
-            border-radius: 10px;
+            inset: 0;
+            border-radius: 8px;
+            padding: 2px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
             mask-composite: exclude;
             animation: rgbGlow 4s linear infinite;
             pointer-events: none;
@@ -170,20 +169,19 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* 4. ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* 4. ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: rgba(15, 12, 30, 0.1);
+            background: rgba(15, 12, 30, 0.15);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
             font-size: 15px;
             font-weight: 700;
-            border: 2px solid transparent;
+            border: none;
             position: relative;
-            background-clip: padding-box;
             cursor: pointer;
             transition: 0.3s;
             box-shadow: 0 0 15px rgba(0, 255, 255, 0.15);
@@ -193,11 +191,12 @@ HTML_TEMPLATE = """
         .download-btn::after {
             content: "";
             position: absolute;
-            inset: -2px;
-            border-radius: 12px;
+            inset: 0;
+            border-radius: 10px;
+            padding: 2px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
             mask-composite: exclude;
             animation: rgbGlow 4s linear infinite;
             pointer-events: none;
@@ -422,7 +421,7 @@ def download_worker(task_id, url):
 
     except Exception as e:
         tasks[task_id]["status"] = "error"
-        tasks[task_id]["message"] = f"បរាជ័យ"
+        tasks[task_id]["message"] = "បរាជ័យ"
 
 @app.route('/')
 def index():
