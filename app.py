@@ -3,7 +3,6 @@ import uuid
 import threading
 import requests
 from flask import Flask, render_template_string, request, jsonify, send_file
-from yt_dlp import YoutubeDL
 
 app = Flask(__name__)
 
@@ -320,7 +319,7 @@ HTML_TEMPLATE = """
                                     } else if (file.type === 'story') {
                                         label = `📱 ទាញយក Story TikTok (HD)`;
                                     }
-                                    html += `<a class="save-link" href="/get_file/${taskId}/${index}" target="_blank">${label}</a>`;
+                                    html += `<a class="save-link" href="${file.download_url}" target="_blank">${label}</a>`;
                                 });
                                 document.getElementById('resultContainer').innerHTML = html;
 
@@ -345,45 +344,37 @@ HTML_TEMPLATE = """
 
 def download_worker(task_id, url):
     try:
-        tasks[task_id]["message"] = "កំពុងទាញទិន្នន័យពី TikTok..."
+        tasks[task_id]["message"] = "កំពុងទាញទិន្នន័យតាមរយៈ API..."
         
-        # ប្រើប្រាស់ yt-dlp ជាមួយตัวเลือกដោះស្រាយ Link បែបស៊ីជម្រៅ
-        out_tmpl = os.path.join(DOWNLOAD_FOLDER, f"{task_id}_%(id)s.%(ext)s")
-        ydl_opts = {
-            'format': 'best',
-            'outtmpl': out_tmpl,
-            'quiet': True,
-            'no_warnings': True,
-            'geo_bypass': True,
-            'nocheckcertificate': True
-        }
-        
-        with YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            
+        # ប្រើប្រាស់ TikTok Public API ជំនួស yt-dlp ដើម្បីការពារការប្លុក IP
+        api_url = f"https://www.tikwm.com/api/?url={url}"
+        headers = {'User-Agent': 'Mozilla/5.0'}
+        response = requests.get(api_url, headers=headers, timeout=15)
+        res_data = response.json()
+
+        if res_data.get("code") == 0:
+            data = res_data.get("data", {})
             file_list = []
-            if 'entries' in info:
-                for entry in info['entries']:
-                    filename = ydl.prepare_filename(entry)
-                    if os.path.exists(filename):
-                        file_list.append({"type": "photo", "filepath": filename})
+            
+            # ពិនិត្យមើលថាតើជា រូបភាព (Images/Slideshow) ឬ វីដេអូ/Story
+            if "images" in data and data["images"]:
+                for idx, img_url in enumerate(data["images"]):
+                    file_list.append({"type": "photo", "download_url": img_url})
             else:
-                filename = ydl.prepare_filename(info)
-                if os.path.exists(filename):
+                # វីដេអូ ឬ Story No Watermark
+                video_url = data.get("play") or data.get("wmplay")
+                if video_url:
                     file_type = "story" if "story" in url.lower() else "video"
-                    file_list.append({"type": file_type, "filepath": filename})
-                else:
-                    for f in os.listdir(DOWNLOAD_FOLDER):
-                        if f.startswith(task_id):
-                            file_list.append({"type": "video", "filepath": os.path.join(DOWNLOAD_FOLDER, f)})
-                            break
+                    file_list.append({"type": file_type, "download_url": video_url})
 
             if file_list:
                 tasks[task_id]["files"] = file_list
                 tasks[task_id]["status"] = "done"
                 tasks[task_id]["message"] = "រួចរាល់ (ជោគជ័យ)"
             else:
-                raise Exception("រកមិនឃើញ File ទេ។")
+                raise Exception("រកមិនឃើញ Link ទាញយកទេ។")
+        else:
+            raise Exception("មិនអាចទាញទិន្នន័យពី Link นี้បានទេ។")
 
     except Exception as e:
         tasks[task_id]["status"] = "error"
@@ -412,17 +403,6 @@ def start_download():
 @app.route('/status/<task_id>')
 def status(task_id):
     return jsonify(tasks.get(task_id, {"status": "error", "message": "កំហុស"}))
-
-@app.route('/get_file/<task_id>/<int:file_index>')
-def get_file(task_id, file_index):
-    task = tasks.get(task_id)
-    if task and "files" in task and len(task["files"]) > file_index:
-        file_info = task["files"][file_index]
-        filepath = file_info["filepath"]
-        if os.path.exists(filepath):
-            clean_name = os.path.basename(filepath).split("_", 1)[-1]
-            return send_file(filepath, as_attachment=True, download_name=clean_name)
-    return "File not found", 404
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
