@@ -200,22 +200,24 @@ HTML_TEMPLATE = """
             overflow-y: auto;
         }
 
-        .save-link {
+        .save-btn-item {
             display: block;
-            background: rgba(16, 185, 129, 0.25);
+            width: 100%;
+            background: rgba(16, 185, 129, 0.3);
             color: white;
-            padding: 9px;
+            padding: 10px;
             border-radius: 8px;
-            text-decoration: none;
+            text-align: center;
             font-weight: 600;
             font-size: 12px;
-            border: 1px solid rgba(16, 185, 129, 0.5);
-            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.6);
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.2);
+            cursor: pointer;
             transition: 0.3s;
         }
 
-        .save-link:hover {
-            background: rgba(16, 185, 129, 0.5);
+        .save-btn-item:hover {
+            background: rgba(16, 185, 129, 0.6);
         }
 
         #bgFileInput { display: none; }
@@ -270,6 +272,28 @@ HTML_TEMPLATE = """
             }
         }
 
+        async function downloadFileDirectly(fileUrl, fileName) {
+            try {
+                document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំពុងទាញយកចូល File...";
+                const response = await fetch(fileUrl);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+                
+                document.getElementById('statusPill').innerText = "ស្ថានភាព៖ រួចរាល់ (បានទាញយករួចរាល់)!";
+            } catch (err) {
+                // បើติด CORS គឺបញ្ជូនឱ្យបើកតំណភ្ជាប់ជំនួសវិញ
+                window.open(fileUrl, '_blank');
+            }
+        }
+
         async function startDownload() {
             const url = document.getElementById('urlInput').value.trim();
             if (!url) {
@@ -283,27 +307,27 @@ HTML_TEMPLATE = """
             document.getElementById('progressBar').style.width = "50%";
 
             try {
-                // ប្រើប្រាស់ Public Downloader Endpoint ដ៏មានស្ថេរភាពខ្ពស់
                 const response = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
                 const resData = await response.json();
 
                 if (resData.code === 0 && resData.data) {
                     const data = resData.data;
                     document.getElementById('progressBar').style.width = "100%";
-                    document.getElementById('statusPill').innerText = "ស្ថានភាព៖ ទាញយកបានสำเร็จ!";
+                    document.getElementById('statusPill').innerText = "ស្ថានភាព៖ រកឃើញទិន្នន័យ (ចុចដើម្បីរក្សាទុក)";
                     document.getElementById('dlBtn').disabled = false;
                     document.getElementById('urlInput').value = "";
 
                     let html = '';
-                    // ពិនិត្យមើលថាតើជា រូបភាព (Photo Slideshow) ឬ វីដេអូ/Story
+                    // ពិនិត្យមើលរូបភាព (Photos/Slideshow)
                     if (data.images && data.images.length > 0) {
                         data.images.forEach((imgUrl, index) => {
-                            html += `<a class="save-link" href="${imgUrl}" target="_blank">🖼️ ទាញយករូបភាពទី ${index + 1} (HD)</a>`;
+                            html += `<button class="save-btn-item" onclick="downloadFileDirectly('${imgUrl}', 'TikTok_Photo_${index + 1}.jpg')">🖼️ រក្សាទុករូបភាពទី ${index + 1} (HD)</button>`;
                         });
                     } else {
+                        // វីដេអូ ឬ Story
                         const videoUrl = data.play || data.wmplay;
                         if (videoUrl) {
-                            html += `<a class="save-link" href="${videoUrl}" target="_blank">🎬 ទាញយកវីដេអូ / Story No Watermark (HD)</a>`;
+                            html += `<button class="save-btn-item" onclick="downloadFileDirectly('${videoUrl}', 'TikTok_Video_NoWatermark.mp4')">🎬 រក្សាទុកវីដេអូ / Story No Watermark (HD)</button>`;
                         }
                     }
 
