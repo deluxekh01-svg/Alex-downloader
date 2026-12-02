@@ -52,13 +52,28 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
+        /* ស៊ុមភ្លើង RGB LED រត់ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0px;
+            border: 4px solid transparent;
+            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: rgbGlow 4s linear infinite;
+            pointer-events: none;
+            z-index: 100;
+        }
+
         /* ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានស៊ុមខ្សែភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .glass-container {
             width: 90%;
             max-width: 420px;
             padding: 22px 18px;
             border-radius: 18px;
-            background: rgba(15, 12, 30, 0.25);
+            background: rgba(15, 12, 30, 0.2);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border: 2px solid transparent;
