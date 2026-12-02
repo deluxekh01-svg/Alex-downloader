@@ -52,7 +52,7 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* 1. ស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
+        /* 1. ស៊ុមភ្លើង RGB ព័ទ្ធជុំវិញគៀនអេក្រង់ទាំងមូល */
         body::before {
             content: "";
             position: absolute;
@@ -64,7 +64,7 @@ HTML_TEMPLATE = """
             z-index: 100;
         }
 
-        /* 2. ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* 2. ផ្ទាំងកញ្ចក់ថ្លា នៅកណ្ដាល មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញយ៉ាងច្បាស់ */
         .glass-container {
             width: 90%;
             max-width: 420px;
@@ -74,7 +74,7 @@ HTML_TEMPLATE = """
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border: 2px solid #00ffff;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 8px 32px rgba(0, 0, 0, 0.6);
             animation: rgbGlow 4s linear infinite;
             text-align: center;
             color: white;
@@ -112,7 +112,7 @@ HTML_TEMPLATE = """
             -webkit-backdrop-filter: blur(4px);
             color: white;
             border: 1.5px solid #ff0055;
-            box-shadow: 0 0 10px rgba(255, 0, 85, 0.4);
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
             animation: rgbGlow 4s linear infinite;
             border-radius: 8px;
             padding: 6px 12px;
@@ -140,7 +140,7 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* 4. ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* 4. ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញយ៉ាងស្រស់ស្អាត */
         .download-btn {
             width: 100%;
             padding: 12px;
@@ -152,7 +152,7 @@ HTML_TEMPLATE = """
             font-size: 15px;
             font-weight: 700;
             border: 2px solid #00ff66;
-            box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.5);
             animation: rgbGlow 4s linear infinite;
             cursor: pointer;
             transition: 0.3s;
@@ -233,12 +233,12 @@ HTML_TEMPLATE = """
         <h1>🎵 Alex TikTok Downloader Pro</h1>
         
         <div class="top-bar">
-            <span class="badge">✨ No Watermark • Photo & Video HD ✨</span>
+            <span class="badge">✨ No Watermark • Photo, Video & Story ✨</span>
             <button class="settings-btn" onclick="document.getElementById('bgFileInput').click()">⚙️ ប្ដូរ Background</button>
             <input type="file" id="bgFileInput" accept="image/png, image/jpeg, image/jpg" onchange="changeBackground(event)">
         </div>
 
-        <input type="text" id="urlInput" placeholder="បញ្ចូល Link វីដេអូ ឬ រូបភាព TikTok នៅទីនេះ...">
+        <input type="text" id="urlInput" placeholder="បញ្ចូល Link វីដេអូ រូបភាព ឬ Story TikTok...">
         
         <button class="download-btn" id="dlBtn" onclick="startDownload()">ទាញយក (Download)</button>
 
@@ -313,9 +313,12 @@ HTML_TEMPLATE = """
 
                                 let html = '';
                                 statusData.files.forEach((file, index) => {
-                                    const label = file.type === 'photo' 
-                                        ? `🖼️ ទាញយករូបភាពទី ${index + 1} (HD)` 
-                                        : `🎬 ទាញយកវីដេអូ No Watermark (HD)`;
+                                    let label = `🎬 ទាញយកវីដេអូ No Watermark (HD)`;
+                                    if (file.type === 'photo') {
+                                        label = `🖼️ ទាញយករូបភាពទី ${index + 1} (HD)`;
+                                    } else if (file.type === 'story') {
+                                        label = `📱 ទាញយក Story TikTok (HD)`;
+                                    }
                                     html += `<a class="save-link" href="/get_file/${taskId}/${index}" target="_blank">${label}</a>`;
                                 });
                                 document.getElementById('resultContainer').innerHTML = html;
@@ -343,11 +346,14 @@ def download_worker(task_id, url):
     try:
         tasks[task_id]["message"] = "កំពុងទាញទិន្នន័យពី TikTok..."
         out_tmpl = os.path.join(DOWNLOAD_FOLDER, f"{task_id}_%(title)s.%(ext)s")
+        
+        # កែសម្រួល Options របស់ yt-dlp ឱ្យស្គាល់គ្រប់ប្រភេទ (Video, Photo Slideshow, Story)
         ydl_opts = {
-            'format': 'best',
+            'format': 'best/bestvideo+bestaudio',
             'outtmpl': out_tmpl,
             'quiet': True,
             'no_warnings': True,
+            'extractor_args': {'tiktok': {'webpage_download': True}}
         }
         
         with YoutubeDL(ydl_opts) as ydl:
@@ -362,7 +368,8 @@ def download_worker(task_id, url):
             else:
                 filename = ydl.prepare_filename(info)
                 if os.path.exists(filename):
-                    file_list.append({"type": "video", "filepath": filename})
+                    file_type = "story" if "story" in url.lower() else "video"
+                    file_list.append({"type": file_type, "filepath": filename})
                 else:
                     for f in os.listdir(DOWNLOAD_FOLDER):
                         if f.startswith(task_id):
