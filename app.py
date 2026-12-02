@@ -44,12 +44,12 @@ HTML_TEMPLATE = """
             position: relative;
         }
 
-        /* ស៊ុមភ្លើង RGB LED ព័ទ្ធស្មើគៀនអេក្រង់បេះបិទ មិនហៀរចេញ */
+        /* ស៊ុមភ្លើង RGB LED ព័ទ្ធជាប់គៀនអេក្រង់ស្មើគ្នាបេះបិទ */
         body::before {
             content: "";
             position: absolute;
-            inset: 0;
-            border: 5px solid transparent;
+            inset: 0px;
+            border: 4px solid transparent;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
             -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
@@ -64,17 +64,17 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ប្រអប់កញ្ចក់ថ្លាខ្លាំង (Ultra Transparent Glassmorphism) */
+        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំងជាងមុន (Ultra Transparent Glass) */
         .glass-container {
             width: 90%;
-            max-width: 440px;
+            max-width: 420px;
             padding: 22px 18px;
-            border-radius: 16px;
-            background: rgba(10, 8, 20, 0.2);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1.5px solid rgba(0, 255, 255, 0.5);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border-radius: 18px;
+            background: rgba(15, 12, 30, 0.12);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             text-align: center;
             color: white;
             z-index: 10;
@@ -91,11 +91,11 @@ HTML_TEMPLATE = """
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.04);
             padding: 7px 10px;
             border-radius: 10px;
             margin-bottom: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .badge {
@@ -106,9 +106,12 @@ HTML_TEMPLATE = """
 
         /* ប៊ូតុងប្ដូរ Background ថ្លា និងមានស៊ុម RGB រត់ */
         .settings-btn {
-            background: rgba(123, 44, 191, 0.3);
+            background: rgba(255, 255, 255, 0.08);
             color: white;
-            border: 1.5px solid #00ffff;
+            border: 1.5px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,0.08), rgba(255,255,255,0.08)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
             padding: 5px 10px;
             border-radius: 8px;
             cursor: pointer;
@@ -122,8 +125,8 @@ HTML_TEMPLATE = """
             width: 100%;
             padding: 12px 14px;
             border-radius: 10px;
-            background: rgba(10, 8, 20, 0.3);
-            border: 1.5px solid rgba(0, 255, 255, 0.6);
+            background: rgba(10, 8, 20, 0.2);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
             color: white;
             font-size: 13px;
             outline: none;
@@ -132,26 +135,26 @@ HTML_TEMPLATE = """
         }
 
         input[type="text"]:focus {
-            border-color: #ff0055;
-            box-shadow: 0 0 12px rgba(255, 0, 85, 0.4);
+            border-color: #00ffff;
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* ប៊ូតុង Download ថ្លា មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ និងមានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: rgba(14, 165, 233, 0.25);
+            background: rgba(14, 165, 233, 0.15);
             color: white;
             font-size: 15px;
             font-weight: 700;
             border: 2px solid transparent;
-            background-image: linear-gradient(rgba(14, 165, 233, 0.25), rgba(14, 165, 233, 0.25)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
+            background-image: linear-gradient(rgba(14, 165, 233, 0.15), rgba(14, 165, 233, 0.15)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
             background-origin: border-box;
             background-clip: padding-box, border-box;
             cursor: pointer;
             transition: 0.3s;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
             margin-bottom: 12px;
             animation: rgbGlowBtn 4s linear infinite;
         }
@@ -163,7 +166,7 @@ HTML_TEMPLATE = """
 
         .download-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
         }
 
         .download-btn:disabled {
@@ -174,10 +177,10 @@ HTML_TEMPLATE = """
         .progress-wrapper {
             width: 100%;
             height: 9px;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.2);
             border-radius: 6px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             margin-bottom: 8px;
         }
 
@@ -190,13 +193,13 @@ HTML_TEMPLATE = """
 
         .status-pill {
             display: inline-block;
-            background: rgba(0, 0, 0, 0.25);
+            background: rgba(0, 0, 0, 0.15);
             padding: 4px 10px;
             border-radius: 12px;
             font-size: 11px;
             color: #cbd5e1;
             margin-bottom: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .result-container {
@@ -204,26 +207,26 @@ HTML_TEMPLATE = """
             flex-direction: column;
             gap: 6px;
             margin-top: 8px;
-            max-height: 140px;
+            max-height: 130px;
             overflow-y: auto;
         }
 
         .save-link {
             display: block;
-            background: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.25);
             color: white;
             padding: 9px;
             border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
             font-size: 12px;
-            border: 1px solid #10b981;
-            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.15);
             transition: 0.3s;
         }
 
         .save-link:hover {
-            background: rgba(16, 185, 129, 0.6);
+            background: rgba(16, 185, 129, 0.5);
         }
 
         #bgFileInput { display: none; }
