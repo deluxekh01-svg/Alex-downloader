@@ -64,7 +64,7 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំងជាងមុន (Ultra Transparent Glass) */
+        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំង */
         .glass-container {
             width: 90%;
             max-width: 420px;
@@ -106,10 +106,10 @@ HTML_TEMPLATE = """
 
         /* ប៊ូតុងប្ដូរ Background ថ្លា និងមានស៊ុម RGB រត់ */
         .settings-btn {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.06);
             color: white;
             border: 1.5px solid transparent;
-            background-image: linear-gradient(rgba(255,255,255,0.08), rgba(255,255,255,0.08)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
+            background-image: linear-gradient(rgba(255,255,255,0.06), rgba(255,255,255,0.06)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
             background-origin: border-box;
             background-clip: padding-box, border-box;
             padding: 5px 10px;
@@ -139,17 +139,17 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ និងមានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់នៅកណ្ដាល និងមានស៊ុមភ្លើង RGB រត់ជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: rgba(14, 165, 233, 0.15);
+            background: rgba(255, 255, 255, 0.08);
             color: white;
             font-size: 15px;
             font-weight: 700;
             border: 2px solid transparent;
-            background-image: linear-gradient(rgba(14, 165, 233, 0.15), rgba(14, 165, 233, 0.15)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
+            background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
             background-origin: border-box;
             background-clip: padding-box, border-box;
             cursor: pointer;
