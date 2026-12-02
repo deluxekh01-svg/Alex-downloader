@@ -1,354 +1,85 @@
 import os
-import uuid
-import threading
-from flask import Flask, render_template_string, request, jsonify, send_file
-from yt_dlp import YoutubeDL
+from flask import Flask, request, jsonify
+import yt_dlp
 
 app = Flask(__name__)
 
-DOWNLOAD_FOLDER = "temp_downloads"
-os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
-
-tasks = {}
-
-HTML_TEMPLATE = """
-<!DOCTYPE html>
-<html lang="km">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alex TikTok Downloader Pro - Web Glass Edition</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Kantumruy Pro', sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1964&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            padding: 15px;
-            position: relative;
-        }
-
-        /* ស៊ុមភ្លើង RGB ៧ ពណ៌រត់ជុំវិញអេក្រង់ */
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            border: 5px solid transparent;
-            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            animation: rgbGlow 4s linear infinite;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        @keyframes rgbGlow {
-            0% { filter: hue-rotate(0deg); }
-            100% { filter: hue-rotate(360deg); }
-        }
-
-        /* ប្រអប់កញ្ចក់ថ្លាពិតៗ (Glassmorphism) */
-        .glass-container {
-            width: 100%;
-            max-width: 550px;
-            padding: 30px 25px;
-            border-radius: 20px;
-            background: rgba(18, 12, 36, 0.4);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 2px solid #00ffff;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-            text-align: center;
-            color: white;
-            animation: borderPulse 4s linear infinite;
-        }
-
-        @keyframes borderPulse {
-            0% { border-color: #ff0055; box-shadow: 0 0 20px rgba(255, 0, 85, 0.4); }
-            25% { border-color: #00ff66; box-shadow: 0 0 20px rgba(0, 255, 102, 0.4); }
-            50% { border-color: #00ffff; box-shadow: 0 0 20px rgba(0, 255, 255, 0.4); }
-            75% { border-color: #aa00ff; box-shadow: 0 0 20px rgba(170, 0, 255, 0.4); }
-            100% { border-color: #ff0055; box-shadow: 0 0 20px rgba(255, 0, 85, 0.4); }
-        }
-
-        h1 {
-            font-size: 22px;
-            margin-bottom: 15px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
-        }
-
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.08);
-            padding: 8px 14px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .badge {
-            font-size: 12px;
-            font-weight: 600;
-            color: #00ffff;
-        }
-
-        .settings-btn {
-            background: rgba(123, 44, 191, 0.65);
-            color: white;
-            border: 1px solid #00ffff;
-            padding: 6px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            transition: 0.3s;
-        }
-
-        .settings-btn:hover {
-            background: #3a86ff;
-            box-shadow: 0 0 12px #00ffff;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 12px;
-            background: rgba(15, 12, 30, 0.55);
-            border: 2px solid #8a2be2;
-            color: white;
-            font-size: 14px;
-            outline: none;
-            margin-bottom: 18px;
-            transition: 0.3s;
-        }
-
-        input[type="text"]:focus {
-            border-color: #00ffff;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-        }
-
-        .download-btn {
-            width: 75%;
-            padding: 13px;
-            border-radius: 12px;
-            background: rgba(123, 44, 191, 0.6);
-            color: white;
-            font-size: 15px;
-            font-weight: 700;
-            border: 2px solid #00ffff;
-            cursor: pointer;
-            transition: 0.3s;
-            margin-bottom: 20px;
-        }
-
-        .download-btn:hover:not(:disabled) {
-            background: rgba(58, 134, 255, 0.85);
-            box-shadow: 0 0 20px #00ffff;
-        }
-
-        .download-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .progress-wrapper {
-            width: 100%;
-            height: 15px;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            margin-bottom: 12px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #7b2cbf, #00ffff);
-            transition: width 0.3s ease;
-        }
-
-        .info-pill {
-            display: inline-block;
-            background: rgba(0, 0, 0, 0.45);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 12px;
-            color: #00ffff;
-            font-weight: 600;
-            margin-bottom: 8px;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-        }
-
-        .status-text {
-            font-size: 12px;
-            color: #e0aaff;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-        }
-
-        #bgFileInput { display: none; }
-    </style>
-</head>
-<body>
-
-    <div class="glass-container">
-        <h1>🎵 Alex TikTok Downloader Pro</h1>
-        
-        <div class="top-bar">
-            <span class="badge">✨ No Watermark • All Devices ✨</span>
-            <button class="settings-btn" onclick="document.getElementById('bgFileInput').click()">⚙️ ប្ដូរ Background</button>
-            <input type="file" id="bgFileInput" accept="image/png, image/jpeg, image/jpg" onchange="changeBackground(event)">
+# ធ្វើជា Website ផ្ទាល់តែមួយ file តែម្ដង មិនបាច់ពឹងផ្អែកលើ index.html
+@app.route('/')
+def home():
+    return '''
+    <!DOCTYPE html>
+    <html lang="km">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Alex TikTok Downloader</title>
+        <style>
+            body { font-family: sans-serif; background: #0f172a; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+            .container { background: #1e293b; padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+            h2 { color: #38bdf8; margin-bottom: 20px; }
+            input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: none; background: #334155; color: #fff; box-sizing: border-box; font-size: 16px; }
+            button { background: #0ea5e9; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; }
+            button:hover { background: #0284c7; }
+            a.btn { display: block; margin-top: 15px; background: #22c55e; color: white; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; }
+            .result { margin-top: 15px; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h2>TikTok Downloader</h2>
+            <input type="text" id="url" placeholder="ដាក់ Link ទីនេះ...">
+            <button onclick="downloadVideo()">Download</button>
+            <div id="result" class="result"></div>
         </div>
-
-        <input type="text" id="urlInput" placeholder="បញ្ចូល Link វីដេអូ TikTok នៅទីនេះ...">
-        
-        <button class="download-btn" id="dlBtn" onclick="startDownload()">ទាញយកវីដេអូ (Download)</button>
-
-        <div class="progress-wrapper">
-            <div class="progress-fill" id="progressBar"></div>
-        </div>
-
-        <div>
-            <div class="info-pill" id="progressInfo">ស្ថានភាព៖ រួចរាល់</div>
-        </div>
-        <div class="status-text" id="statusText">ប្រព័ន្ធទាញយកវីដេអូ TikTok ដំណើរការធម្មតា...</div>
-    </div>
-
-    <script>
-        window.onload = function() {
-            const savedBg = localStorage.getItem('alex_custom_bg');
-            if (savedBg) {
-                document.body.style.backgroundImage = `url('${savedBg}')`;
+        <script>
+            async function downloadVideo() {
+                const url = document.getElementById('url').value;
+                const result = document.getElementById('result');
+                if(!url) { alert('សូមដាក់ Link ជាមុនសិន!'); return; }
+                
+                result.innerHTML = 'កំពុងទាញយក... ⏳';
+                try {
+                    const res = await fetch('/download', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({url})
+                    });
+                    const data = await res.json();
+                    if(data.success) {
+                        result.innerHTML = `<a class="btn" href="${data.url}" target="_blank">ចុចទីនេះដើម្បីទាញយកវីដេអូ</a>`;
+                    } else {
+                        result.innerHTML = '<span style="color:red;">មានកំហុសក្នុងការទាញយក!</span>';
+                    }
+                } catch (err) {
+                    result.innerHTML = '<span style="color:red;">កំហុសប្រព័ន្ធ!</span>';
+                }
             }
-        };
+        </script>
+    </body>
+    </html>
+    '''
 
-        function changeBackground(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const imgData = e.target.result;
-                    document.body.style.backgroundImage = `url('${imgData}')`;
-                    try {
-                        localStorage.setItem('alex_custom_bg', imgData);
-                    } catch (err) {}
-                };
-                reader.readAsDataURL(file);
-            }
-        }
+@app.route('/download', methods=['POST'])
+def download():
+    data = request.json
+    url = data.get('url')
 
-        function startDownload() {
-            const url = document.getElementById('urlInput').value.trim();
-            if (!url) {
-                alert("សូមបញ្ចូល Link TikTok ជាមុនសិន!");
-                return;
-            }
+    if not url:
+        return jsonify({'error': 'សូមបញ្ចូល Link ជាមុនសិន!'}), 400
 
-            document.getElementById('dlBtn').disabled = true;
-            document.getElementById('statusText').innerText = "កំពុងតភ្ជាប់ទៅកាន់ TikTok...";
-            document.getElementById('statusText').style.color = "#00ffff";
-            document.getElementById('progressBar').style.width = "50%";
-
-            fetch('/start_download', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url: url })
-            })
-            .then(res => res.json())
-            .then(data => {
-                const taskId = data.task_id;
-                const interval = setInterval(() => {
-                    fetch(`/status/${taskId}`)
-                        .then(res => res.json())
-                        .then(statusData => {
-                            document.getElementById('statusText').innerText = statusData.message;
-
-                            if (statusData.status === 'done') {
-                                clearInterval(interval);
-                                document.getElementById('progressBar').style.width = "100%";
-                                document.getElementById('dlBtn').disabled = false;
-                                document.getElementById('statusText').style.color = "#00ff66";
-                                document.getElementById('urlInput').value = "";
-                                window.location.href = `/get_file/${taskId}`;
-                            } else if (statusData.status === 'error') {
-                                clearInterval(interval);
-                                document.getElementById('progressBar').style.width = "0%";
-                                document.getElementById('dlBtn').disabled = false;
-                                document.getElementById('statusText').style.color = "#ff4d4d";
-                            }
-                        });
-                }, 800);
-            });
-        }
-    </script>
-</body>
-</html>
-"""
-
-def download_worker(task_id, url):
     try:
-        tasks[task_id]["message"] = "កំពុងទាញយកវីដេអូ TikTok..."
-        out_tmpl = os.path.join(DOWNLOAD_FOLDER, f"{task_id}_%(title)s.%(ext)s")
         ydl_opts = {
             'format': 'best',
-            'outtmpl': out_tmpl,
+            'quiet': True,
         }
-        with YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            filename = ydl.prepare_filename(info)
-            tasks[task_id]["filepath"] = filename
-            tasks[task_id]["status"] = "done"
-            tasks[task_id]["message"] = "ទាញយកជោគជ័យ! កំពុងរក្សាទុក..."
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            video_url = info.get('url')
+            return jsonify({'success': True, 'url': video_url})
     except Exception as e:
-        tasks[task_id]["status"] = "error"
-        tasks[task_id]["message"] = f"មានបញ្ហា៖ {str(e)}"
-
-@app.route('/')
-def index():
-    return render_template_string(HTML_TEMPLATE)
-
-@app.route('/start_download', methods=['POST'])
-def start_download():
-    data = request.get_json()
-    url = data.get('url')
-    task_id = str(uuid.uuid4())
-    tasks[task_id] = {
-        "status": "downloading",
-        "message": "កំពុងតភ្ជាប់...",
-        "filepath": None
-    }
-    threading.Thread(target=download_worker, args=(task_id, url), daemon=True).start()
-    return jsonify({"task_id": task_id})
-
-@app.route('/status/<task_id>')
-def status(task_id):
-    return jsonify(tasks.get(task_id, {"status": "error", "message": "រកមិនឃើញទិន្នន័យ"}))
-
-@app.route('/get_file/<task_id>')
-def get_file(task_id):
-    task = tasks.get(task_id)
-    if task and task.get("filepath") and os.path.exists(task["filepath"]):
-        clean_name = os.path.basename(task["filepath"]).split("_", 1)[-1]
-        return send_file(task["filepath"], as_attachment=True, download_name=clean_name)
-    return "File not found", 404
+        return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get('PORT', 5000))
     app.run(host='0.0.0.0', port=port)
