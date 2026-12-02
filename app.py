@@ -1,6 +1,7 @@
 import os
 import uuid
 import threading
+import requests
 from flask import Flask, render_template_string, request, jsonify, send_file
 from yt_dlp import YoutubeDL
 
@@ -345,15 +346,16 @@ HTML_TEMPLATE = """
 def download_worker(task_id, url):
     try:
         tasks[task_id]["message"] = "កំពុងទាញទិន្នន័យពី TikTok..."
-        out_tmpl = os.path.join(DOWNLOAD_FOLDER, f"{task_id}_%(title)s.%(ext)s")
         
-        # កែសម្រួល Options របស់ yt-dlp ឱ្យស្គាល់គ្រប់ប្រភេទ (Video, Photo Slideshow, Story)
+        # ប្រើប្រាស់ yt-dlp ជាមួយตัวเลือกដោះស្រាយ Link បែបស៊ីជម្រៅ
+        out_tmpl = os.path.join(DOWNLOAD_FOLDER, f"{task_id}_%(id)s.%(ext)s")
         ydl_opts = {
-            'format': 'best/bestvideo+bestaudio',
+            'format': 'best',
             'outtmpl': out_tmpl,
             'quiet': True,
             'no_warnings': True,
-            'extractor_args': {'tiktok': {'webpage_download': True}}
+            'geo_bypass': True,
+            'nocheckcertificate': True
         }
         
         with YoutubeDL(ydl_opts) as ydl:
@@ -385,7 +387,7 @@ def download_worker(task_id, url):
 
     except Exception as e:
         tasks[task_id]["status"] = "error"
-        tasks[task_id]["message"] = "បរាជ័យ"
+        tasks[task_id]["message"] = "បរាជ័យ (សូមព្យាយាមម្តងទៀត)"
 
 @app.route('/')
 def index():
