@@ -1,8 +1,15 @@
 import os
 import uuid
-from flask import Flask, render_template_string, request, jsonify
+import threading
+import requests
+from flask import Flask, render_template_string, request, jsonify, send_file
 
 app = Flask(__name__)
+
+DOWNLOAD_FOLDER = "temp_downloads"
+os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
+
+tasks = {}
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
@@ -271,7 +278,7 @@ HTML_TEMPLATE = """
             }
         }
 
-        async function startDownload() {
+        function startDownload() {
             const url = document.getElementById('urlInput').value.trim();
             if (!url) {
                 alert("សូមបញ្ចូល Link TikTok ជាមុនសិន!");
@@ -280,59 +287,138 @@ HTML_TEMPLATE = """
 
             document.getElementById('dlBtn').disabled = true;
             document.getElementById('resultContainer').innerHTML = '';
-            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំពុងតភ្ជាប់ទៅកាន់ TikTok...";
-            document.getElementById('progressBar').style.width = "50%";
+            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំពុងទាញយកចូល Server...";
+            document.getElementById('progressBar').style.width = "40%";
 
-            try {
-                const response = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
-                const resData = await response.json();
-
-                if (resData.code === 0 && resData.data) {
-                    const data = resData.data;
-                    document.getElementById('progressBar').style.width = "100%";
-                    document.getElementById('statusPill').innerText = "ស្ថានភាព៖ រកឃើញទិន្នន័យ (ចុចដើម្បីរក្សាទុក)";
-                    document.getElementById('dlBtn').disabled = false;
-                    document.getElementById('urlInput').value = "";
-
-                    let html = '';
-                    // ពិនិត្យមើលរូបភាព (Photos / Slideshow)
-                    if (data.images && data.images.length > 0) {
-                        data.images.forEach((imgUrl, index) => {
-                            html += `<a class="save-link" href="${imgUrl}" target="_blank">🖼️ រក្សាទុករូបភាពទី ${index + 1} (HD)</a>`;
-                        });
-                    } else {
-                        // វីដេអូ ឬ Story
-                        const videoUrl = data.play || data.wmplay;
-                        if (videoUrl) {
-                            html += `<a class="save-link" href="${videoUrl}" target="_blank">🎬 រក្សាទុកវីដេអូ / Story No Watermark (HD)</a>`;
-                        }
-                    }
-
-                    if (html) {
-                        document.getElementById('resultContainer').innerHTML = html;
-                    } else {
-                        throw new Error("រកមិនឃើញ Link សម្រាប់ Download ទេ។");
-                    }
-
-                } else {
-                    throw new Error("Link នេះមិនអាចទាញយកបានទេ (អាចជា Private ឬខុសទម្រង់)។");
+            fetch('/start_download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.task_id) {
+                    throw new Error(data.error || "មានបញ្ហាពេលចាប់ផ្ដើម");
                 }
+                const taskId = data.task_id;
+                const interval = setInterval(() => {
+                    fetch(`/status/${taskId}`)
+                        .then(res => res.json())
+                        .then(statusData => {
+                            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ " + statusData.message;
 
-            } catch (err) {
-                document.getElementById('progressBar').style.width = "0%";
+                            if (statusData.status === 'done') {
+                                clearInterval(interval);
+                                document.getElementById('progressBar').style.width = "100%";
+                                document.getElementById('dlBtn').disabled = false;
+                                document.getElementById('urlInput').value = "";
+
+                                let html = '';
+                                statusData.files.forEach((file, index) => {
+                                    let label = `🎬 រក្សាទុកវីដេអូ / Story No Watermark (HD)`;
+                                    if (file.type === 'photo') {
+                                        label = `🖼️ រក្សាទុករូបភាពទី ${index + 1} (HD)`;
+                                    }
+                                    html += `<a class="save-link" href="/get_file/${taskId}/${index}" download>📥 ${label}</a>`;
+                                });
+                                document.getElementById('resultContainer').innerHTML = html;
+
+                            } else if (statusData.status === 'error') {
+                                clearInterval(interval);
+                                document.getElementById('progressBar').style.width = "0%";
+                                document.getElementById('dlBtn').disabled = false;
+                            }
+                        });
+                }, 1000);
+            })
+            .catch(err => {
                 document.getElementById('dlBtn').disabled = false;
-                document.getElementById('statusPill').innerText = "ស្ថានភាព៖ បរាជ័យ (សូមព្យាយាម Link ផ្សេង)";
-                alert("មានបញ្ហា៖ " + err.message);
-            }
+                document.getElementById('progressBar').style.width = "0%";
+                document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំហុសប្រព័ន្ធ";
+            });
         }
     </script>
 </body>
 </html>
 """
 
+def download_worker(task_id, url):
+    try:
+        tasks[task_id]["message"] = "កំពុងទាញទិន្នន័យពី TikTok..."
+        api_url = f"https://www.tikwm.com/api/?url={url}"
+        headers = {'User-Agent': 'Mozilla/5.0'}
+        response = requests.get(api_url, headers=headers, timeout=15)
+        res_data = response.json()
+
+        if res_data.get("code") == 0:
+            data = res_data.get("data", {})
+            file_list = []
+            
+            # ទាញយករូបភាព (Photos / Slideshow)
+            if "images" in data and data["images"]:
+                for idx, img_url in enumerate(data["images"]):
+                    img_resp = requests.get(img_url, headers=headers, timeout=15)
+                    file_path = os.path.join(DOWNLOAD_FOLDER, f"{task_id}_photo_{idx}.jpg")
+                    with open(file_path, "wb") as f:
+                        f.write(img_resp.content)
+                    file_list.append({"type": "photo", "filepath": file_path})
+            else:
+                # ទាញយក Video ឬ Story
+                video_url = data.get("play") or data.get("wmplay")
+                if video_url:
+                    vid_resp = requests.get(video_url, headers=headers, timeout=20)
+                    file_path = os.path.join(DOWNLOAD_FOLDER, f"{task_id}_video.mp4")
+                    with open(file_path, "wb") as f:
+                        f.write(vid_resp.content)
+                    file_list.append({"type": "video", "filepath": file_path})
+
+            if file_list:
+                tasks[task_id]["files"] = file_list
+                tasks[task_id]["status"] = "done"
+                tasks[task_id]["message"] = "រួចរាល់ (ត្រៀមរក្សាទុក)"
+            else:
+                raise Exception("រកមិនឃើញ File ទេ។")
+        else:
+            raise Exception("មិនអាចទាញយក Link ນี้បានទេ។")
+
+    except Exception as e:
+        tasks[task_id]["status"] = "error"
+        tasks[task_id]["message"] = "បរាជ័យ (សូមព្យាយាមម្តងទៀត)"
+
 @app.route('/')
 def index():
     return render_template_string(HTML_TEMPLATE)
+
+@app.route('/start_download', methods=['POST'])
+def start_download():
+    data = request.get_json()
+    url = data.get('url')
+    if not url:
+        return jsonify({"error": "សូមបញ្ចូល Link"}), 400
+        
+    task_id = str(uuid.uuid4())
+    tasks[task_id] = {
+        "status": "downloading",
+        "message": "កំពុងដំណើរការ...",
+        "files": []
+    }
+    threading.Thread(target=download_worker, args=(task_id, url), daemon=True).start()
+    return jsonify({"task_id": task_id})
+
+@app.route('/status/<task_id>')
+def status(task_id):
+    return jsonify(tasks.get(task_id, {"status": "error", "message": "កំហុស"}))
+
+@app.route('/get_file/<task_id>/<int:file_index>')
+def get_file(task_id, file_index):
+    task = tasks.get(task_id)
+    if task and "files" in task and len(task["files"]) > file_index:
+        file_info = task["files"][file_index]
+        filepath = file_info["filepath"]
+        if os.path.exists(filepath):
+            filename = "TikTok_Video.mp4" if "video" in filepath else "TikTok_Photo.jpg"
+            return send_file(filepath, as_attachment=True, download_name=filename)
+    return "File not found", 404
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
