@@ -47,40 +47,40 @@ HTML_TEMPLATE = """
             position: relative;
         }
 
-        /* ស៊ុមភ្លើង RGB LED ព័ទ្ធជាប់គៀនអេក្រង់ស្មើគ្នាបេះបិទ */
-        body::before {
-            content: "";
-            position: absolute;
-            inset: 0px;
-            border: 4px solid transparent;
-            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            animation: rgbGlow 4s linear infinite;
-            pointer-events: none;
-            z-index: 100;
-        }
-
         @keyframes rgbGlow {
             0% { filter: hue-rotate(0deg); }
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំង */
+        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំង និងមានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .glass-container {
             width: 90%;
             max-width: 420px;
             padding: 22px 18px;
             border-radius: 18px;
-            background: rgba(15, 12, 30, 0.12);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            border: 1.5px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            background: rgba(15, 12, 30, 0.15);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 2px solid transparent;
+            position: relative;
+            background-clip: padding-box;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             text-align: center;
             color: white;
             z-index: 10;
+        }
+
+        .glass-container::after {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 20px;
+            background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: rgbGlow 4s linear infinite;
+            pointer-events: none;
         }
 
         h1 {
