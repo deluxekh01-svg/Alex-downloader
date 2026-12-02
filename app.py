@@ -52,35 +52,32 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំង និងមានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
+        /* ផ្ទាំងកញ្ចក់ថ្លាខ្លាំង និងមានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញយ៉ាងច្បាស់ */
         .glass-container {
             width: 90%;
             max-width: 420px;
             padding: 22px 18px;
             border-radius: 18px;
-            background: rgba(15, 12, 30, 0.15);
+            background: rgba(15, 12, 30, 0.18);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
             border: 2px solid transparent;
             position: relative;
             background-clip: padding-box;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             text-align: center;
             color: white;
             z-index: 10;
         }
 
-        .glass-container::after {
+        .glass-container::before {
             content: "";
             position: absolute;
-            inset: -2px;
+            inset: -3px;
             border-radius: 20px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
+            z-index: -1;
             animation: rgbGlow 4s linear infinite;
-            pointer-events: none;
         }
 
         h1 {
@@ -107,9 +104,9 @@ HTML_TEMPLATE = """
             color: #fbbf24;
         }
 
-        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .settings-btn {
-            background: rgba(15, 12, 30, 0.15);
+            background: rgba(15, 12, 30, 0.2);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
@@ -124,24 +121,21 @@ HTML_TEMPLATE = """
             transition: 0.3s;
         }
 
-        .settings-btn::after {
+        .settings-btn::before {
             content: "";
             position: absolute;
             inset: -2px;
             border-radius: 10px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
+            z-index: -1;
             animation: rgbGlow 4s linear infinite;
-            pointer-events: none;
         }
 
         input[type="text"] {
             width: 100%;
             padding: 12px 14px;
             border-radius: 10px;
-            background: rgba(10, 8, 20, 0.2);
+            background: rgba(10, 8, 20, 0.25);
             border: 1.5px solid rgba(255, 255, 255, 0.25);
             color: white;
             font-size: 13px;
@@ -155,12 +149,12 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមខ្សែ RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: rgba(15, 12, 30, 0.15);
+            background: rgba(15, 12, 30, 0.2);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
@@ -175,17 +169,14 @@ HTML_TEMPLATE = """
             margin-bottom: 12px;
         }
 
-        .download-btn::after {
+        .download-btn::before {
             content: "";
             position: absolute;
             inset: -2px;
             border-radius: 12px;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
+            z-index: -1;
             animation: rgbGlow 4s linear infinite;
-            pointer-events: none;
         }
 
         .download-btn:hover:not(:disabled) {
