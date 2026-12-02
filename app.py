@@ -32,7 +32,7 @@ HTML_TEMPLATE = """
             display: flex;
             justify-content: center;
             align-items: center;
-            background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1964&auto=format&fit=crop');
+            background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1920&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -40,12 +40,12 @@ HTML_TEMPLATE = """
             position: relative;
         }
 
-        /* ស៊ុមភ្លើង RGB ៧ ពណ៌រត់ជុំវិញអេក្រង់ */
+        /* ស៊ុមភ្លើង RGB LED ៧ ពណ៌រត់ជុំវិញអេក្រង់ */
         body::before {
             content: "";
             position: fixed;
             inset: 0;
-            border: 5px solid transparent;
+            border: 6px solid transparent;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
             -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
@@ -63,10 +63,10 @@ HTML_TEMPLATE = """
         /* ប្រអប់កញ្ចក់ថ្លាពិតៗ (Glassmorphism) */
         .glass-container {
             width: 100%;
-            max-width: 550px;
-            padding: 30px 25px;
+            max-width: 500px;
+            padding: 25px 20px;
             border-radius: 20px;
-            background: rgba(18, 12, 36, 0.4);
+            background: rgba(18, 12, 36, 0.5);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 2px solid #00ffff;
@@ -85,7 +85,7 @@ HTML_TEMPLATE = """
         }
 
         h1 {
-            font-size: 22px;
+            font-size: 20px;
             margin-bottom: 15px;
             text-shadow: 0 2px 10px rgba(0,0,0,0.8);
         }
@@ -99,14 +99,14 @@ HTML_TEMPLATE = """
             background: rgba(255, 255, 255, 0.08);
             padding: 8px 14px;
             border-radius: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
         .badge {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
-            color: #00ffff;
+            color: #fbbf24;
         }
 
         .settings-btn {
@@ -128,14 +128,14 @@ HTML_TEMPLATE = """
 
         input[type="text"] {
             width: 100%;
-            padding: 14px 16px;
+            padding: 13px 15px;
             border-radius: 12px;
-            background: rgba(15, 12, 30, 0.55);
+            background: rgba(15, 12, 30, 0.6);
             border: 2px solid #8a2be2;
             color: white;
             font-size: 14px;
             outline: none;
-            margin-bottom: 18px;
+            margin-bottom: 15px;
             transition: 0.3s;
         }
 
@@ -145,22 +145,23 @@ HTML_TEMPLATE = """
         }
 
         .download-btn {
-            width: 75%;
+            width: 100%;
             padding: 13px;
             border-radius: 12px;
-            background: rgba(123, 44, 191, 0.6);
+            background: linear-gradient(90deg, #2563eb, #0ea5e9);
             color: white;
             font-size: 15px;
             font-weight: 700;
             border: 2px solid #00ffff;
             cursor: pointer;
             transition: 0.3s;
-            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.5);
+            margin-bottom: 15px;
         }
 
         .download-btn:hover:not(:disabled) {
-            background: rgba(58, 134, 255, 0.85);
-            box-shadow: 0 0 20px #00ffff;
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
         }
 
         .download-btn:disabled {
@@ -170,12 +171,12 @@ HTML_TEMPLATE = """
 
         .progress-wrapper {
             width: 100%;
-            height: 15px;
+            height: 12px;
             background: rgba(0, 0, 0, 0.5);
-            border-radius: 10px;
+            border-radius: 8px;
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.2);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .progress-fill {
@@ -185,50 +186,41 @@ HTML_TEMPLATE = """
             transition: width 0.3s ease;
         }
 
-        .info-pill {
+        .status-pill {
             display: inline-block;
             background: rgba(0, 0, 0, 0.45);
-            padding: 6px 14px;
-            border-radius: 8px;
+            padding: 5px 12px;
+            border-radius: 15px;
             font-size: 12px;
-            color: #00ffff;
-            font-weight: 600;
+            color: #cbd5e1;
             margin-bottom: 8px;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-        }
-
-        .status-text {
-            font-size: 12px;
-            color: #e0aaff;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
         .result-container {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            margin-top: 15px;
-            max-height: 200px;
+            gap: 8px;
+            margin-top: 12px;
+            max-height: 180px;
             overflow-y: auto;
         }
 
         .save-link {
             display: block;
-            background: linear-gradient(90deg, #00b4d8, #0077b6);
+            background: linear-gradient(90deg, #10b981, #059669);
             color: white;
-            padding: 10px 14px;
+            padding: 10px;
             border-radius: 10px;
             text-decoration: none;
             font-weight: 600;
             font-size: 13px;
-            border: 1px solid #90e0ef;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
             transition: 0.3s;
         }
 
         .save-link:hover {
-            background: linear-gradient(90deg, #0077b6, #03045e);
-            box-shadow: 0 0 12px #00ffff;
+            opacity: 0.9;
         }
 
         #bgFileInput { display: none; }
@@ -240,7 +232,7 @@ HTML_TEMPLATE = """
         <h1>🎵 Alex TikTok Downloader Pro</h1>
         
         <div class="top-bar">
-            <span class="badge">✨ Video & Photo Slideshow ✨</span>
+            <span class="badge">✨ No Watermark • Photo & Video HD ✨</span>
             <button class="settings-btn" onclick="document.getElementById('bgFileInput').click()">⚙️ ប្ដូរ Background</button>
             <input type="file" id="bgFileInput" accept="image/png, image/jpeg, image/jpg" onchange="changeBackground(event)">
         </div>
@@ -254,9 +246,8 @@ HTML_TEMPLATE = """
         </div>
 
         <div>
-            <div class="info-pill" id="progressInfo">ស្ថានភាព៖ រួចរាល់</div>
+            <div class="status-pill" id="statusPill">ស្ថានភាព៖ រង់ចាំ</div>
         </div>
-        <div class="status-text" id="statusText">ប្រព័ន្ធទាញយកដំណើរការធម្មតា...</div>
         
         <div class="result-container" id="resultContainer"></div>
     </div>
@@ -293,8 +284,7 @@ HTML_TEMPLATE = """
 
             document.getElementById('dlBtn').disabled = true;
             document.getElementById('resultContainer').innerHTML = '';
-            document.getElementById('statusText').innerText = "កំពុងតភ្ជាប់ទៅកាន់ TikTok...";
-            document.getElementById('statusText').style.color = "#00ffff";
+            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំពុងតភ្ជាប់...";
             document.getElementById('progressBar').style.width = "40%";
 
             fetch('/start_download', {
@@ -312,13 +302,12 @@ HTML_TEMPLATE = """
                     fetch(`/status/${taskId}`)
                         .then(res => res.json())
                         .then(statusData => {
-                            document.getElementById('statusText').innerText = statusData.message;
+                            document.getElementById('statusPill').innerText = "ស្ថានភាព៖ " + statusData.message;
 
                             if (statusData.status === 'done') {
                                 clearInterval(interval);
                                 document.getElementById('progressBar').style.width = "100%";
                                 document.getElementById('dlBtn').disabled = false;
-                                document.getElementById('statusText').style.color = "#00ff66";
                                 document.getElementById('urlInput').value = "";
 
                                 let html = '';
@@ -334,7 +323,6 @@ HTML_TEMPLATE = """
                                 clearInterval(interval);
                                 document.getElementById('progressBar').style.width = "0%";
                                 document.getElementById('dlBtn').disabled = false;
-                                document.getElementById('statusText').style.color = "#ff4d4d";
                             }
                         });
                 }, 1000);
@@ -342,8 +330,7 @@ HTML_TEMPLATE = """
             .catch(err => {
                 document.getElementById('dlBtn').disabled = false;
                 document.getElementById('progressBar').style.width = "0%";
-                document.getElementById('statusText').innerText = "កំហុស៖ " + err.message;
-                document.getElementById('statusText').style.color = "#ff4d4d";
+                document.getElementById('statusPill').innerText = "ស្ថានភាព៖ កំហុសប្រព័ន្ធ";
             });
         }
     </script>
@@ -366,19 +353,16 @@ def download_worker(task_id, url):
             info = ydl.extract_info(url, download=True)
             
             file_list = []
-            # ករណីជា Slideshow រូបភាពច្រើនសន្លឹក
             if 'entries' in info:
                 for entry in info['entries']:
                     filename = ydl.prepare_filename(entry)
                     if os.path.exists(filename):
                         file_list.append({"type": "photo", "filepath": filename})
             else:
-                # ករណីជាវីដេអូធម្មតា
                 filename = ydl.prepare_filename(info)
                 if os.path.exists(filename):
                     file_list.append({"type": "video", "filepath": filename})
                 else:
-                    # បើរក file មេមិនឃើញ ឆែករកไฟล์สำรอง
                     for f in os.listdir(DOWNLOAD_FOLDER):
                         if f.startswith(task_id):
                             file_list.append({"type": "video", "filepath": os.path.join(DOWNLOAD_FOLDER, f)})
@@ -387,13 +371,13 @@ def download_worker(task_id, url):
             if file_list:
                 tasks[task_id]["files"] = file_list
                 tasks[task_id]["status"] = "done"
-                tasks[task_id]["message"] = "ទាញយកជោគជ័យ! សូមចុចប៊ូតុងខាងក្រោមដើម្បីរក្សាទុក"
+                tasks[task_id]["message"] = "រួចរាល់ (ជោគជ័យ)"
             else:
-                raise Exception("រកមិនឃើញ File សម្រាប់ Download ទេ។")
+                raise Exception("រកមិនឃើញ File ទេ។")
 
     except Exception as e:
         tasks[task_id]["status"] = "error"
-        tasks[task_id]["message"] = f"មានបញ្ហា៖ {str(e)}"
+        tasks[task_id]["message"] = f"បរាជ័យ"
 
 @app.route('/')
 def index():
@@ -404,12 +388,12 @@ def start_download():
     data = request.get_json()
     url = data.get('url')
     if not url:
-        return jsonify({"error": "សូមបញ្ចូល Link ជាមុនសិន"}), 400
+        return jsonify({"error": "សូមបញ្ចូល Link"}), 400
         
     task_id = str(uuid.uuid4())
     tasks[task_id] = {
         "status": "downloading",
-        "message": "កំពុងតភ្ជាប់...",
+        "message": "កំពុងដំណើរការ...",
         "files": []
     }
     threading.Thread(target=download_worker, args=(task_id, url), daemon=True).start()
@@ -417,7 +401,7 @@ def start_download():
 
 @app.route('/status/<task_id>')
 def status(task_id):
-    return jsonify(tasks.get(task_id, {"status": "error", "message": "រកមិនឃើញទិន្នន័យ"}))
+    return jsonify(tasks.get(task_id, {"status": "error", "message": "កំហុស"}))
 
 @app.route('/get_file/<task_id>/<int:file_index>')
 def get_file(task_id, file_index):
