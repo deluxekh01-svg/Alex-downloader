@@ -104,15 +104,17 @@ HTML_TEMPLATE = """
             color: #fbbf24;
         }
 
-        /* ប៊ូតុងប្ដូរ Background ថ្លា និងមានស៊ុម RGB រត់ */
+        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុម RGB តូចរត់ព័ទ្ធជុំវិញ */
         .settings-btn {
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(15, 12, 30, 0.2);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             color: white;
-            border: 1.5px solid transparent;
-            background-image: linear-gradient(rgba(255,255,255,0.06), rgba(255,255,255,0.06)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
+            border: 2px solid transparent;
+            background-image: linear-gradient(rgba(15, 12, 30, 0.2), rgba(15, 12, 30, 0.2)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
             background-origin: border-box;
             background-clip: padding-box, border-box;
-            padding: 5px 10px;
+            padding: 6px 12px;
             border-radius: 8px;
             cursor: pointer;
             font-size: 11px;
@@ -139,22 +141,24 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់នៅកណ្ដាល និងមានស៊ុមភ្លើង RGB រត់ជុំវិញ */
+        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB តូចរត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(15, 12, 30, 0.2);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             color: white;
             font-size: 15px;
             font-weight: 700;
             border: 2px solid transparent;
-            background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
+            background-image: linear-gradient(rgba(15, 12, 30, 0.2), rgba(15, 12, 30, 0.2)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
             background-origin: border-box;
             background-clip: padding-box, border-box;
             cursor: pointer;
             transition: 0.3s;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.15);
             margin-bottom: 12px;
             animation: rgbGlowBtn 4s linear infinite;
         }
@@ -166,7 +170,7 @@ HTML_TEMPLATE = """
 
         .download-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
         }
 
         .download-btn:disabled {
