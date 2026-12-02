@@ -16,7 +16,7 @@ HTML_TEMPLATE = """
 <html lang="km">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Alex TikTok Downloader Pro - Web Glass Edition</title>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -27,8 +27,13 @@ HTML_TEMPLATE = """
             font-family: 'Kantumruy Pro', sans-serif;
         }
 
+        html, body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
         body {
-            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -36,17 +41,15 @@ HTML_TEMPLATE = """
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            padding: 15px;
             position: relative;
-            overflow-x: hidden;
         }
 
-        /* ស៊ុមភ្លើង RGB LED ព័ទ្ធជុំវិញអេក្រង់ល្មមស្អាត មិនហៀរខ្លាំង */
+        /* ស៊ុមភ្លើង RGB LED ព័ទ្ធស្មើគៀនអេក្រង់បេះបិទ មិនហៀរចេញ */
         body::before {
             content: "";
-            position: fixed;
-            inset: 3px;
-            border: 4px solid transparent;
+            position: absolute;
+            inset: 0;
+            border: 5px solid transparent;
             background: linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff) border-box;
             -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
@@ -54,7 +57,6 @@ HTML_TEMPLATE = """
             animation: rgbGlow 4s linear infinite;
             pointer-events: none;
             z-index: 100;
-            border-radius: 14px;
         }
 
         @keyframes rgbGlow {
@@ -62,32 +64,25 @@ HTML_TEMPLATE = """
             100% { filter: hue-rotate(360deg); }
         }
 
-        /* ប្រអប់កញ្ចក់ថ្លាជាងមុន (Ultra Clear Glassmorphism) */
+        /* ប្រអប់កញ្ចក់ថ្លាខ្លាំង (Ultra Transparent Glassmorphism) */
         .glass-container {
-            width: 100%;
-            max-width: 480px;
-            padding: 24px 20px;
-            border-radius: 18px;
-            background: rgba(15, 12, 30, 0.35);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1.5px solid rgba(0, 255, 255, 0.6);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 440px;
+            padding: 22px 18px;
+            border-radius: 16px;
+            background: rgba(10, 8, 20, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             text-align: center;
             color: white;
-            animation: borderPulse 4s linear infinite;
-        }
-
-        @keyframes borderPulse {
-            0% { border-color: rgba(255, 0, 85, 0.7); box-shadow: 0 0 15px rgba(255, 0, 85, 0.3); }
-            33% { border-color: rgba(0, 255, 102, 0.7); box-shadow: 0 0 15px rgba(0, 255, 102, 0.3); }
-            66% { border-color: rgba(0, 255, 255, 0.7); box-shadow: 0 0 15px rgba(0, 255, 255, 0.3); }
-            100% { border-color: rgba(255, 0, 85, 0.7); box-shadow: 0 0 15px rgba(255, 0, 85, 0.3); }
+            z-index: 10;
         }
 
         h1 {
-            font-size: 20px;
-            margin-bottom: 14px;
+            font-size: 19px;
+            margin-bottom: 12px;
             text-shadow: 0 2px 8px rgba(0,0,0,0.9);
         }
 
@@ -95,13 +90,12 @@ HTML_TEMPLATE = """
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
             gap: 8px;
-            background: rgba(255, 255, 255, 0.06);
-            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 7px 10px;
             border-radius: 10px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .badge {
@@ -110,54 +104,61 @@ HTML_TEMPLATE = """
             color: #fbbf24;
         }
 
+        /* ប៊ូតុងប្ដូរ Background ថ្លា និងមានស៊ុម RGB រត់ */
         .settings-btn {
-            background: rgba(123, 44, 191, 0.5);
+            background: rgba(123, 44, 191, 0.3);
             color: white;
-            border: 1px solid rgba(0, 255, 255, 0.7);
+            border: 1.5px solid #00ffff;
             padding: 5px 10px;
-            border-radius: 7px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 11px;
             font-weight: 600;
             transition: 0.3s;
-        }
-
-        .settings-btn:hover {
-            background: rgba(58, 134, 255, 0.8);
-            box-shadow: 0 0 10px #00ffff;
+            animation: rgbGlowBtn 4s linear infinite;
         }
 
         input[type="text"] {
             width: 100%;
             padding: 12px 14px;
             border-radius: 10px;
-            background: rgba(10, 8, 20, 0.45);
-            border: 1.5px solid rgba(138, 43, 226, 0.8);
+            background: rgba(10, 8, 20, 0.3);
+            border: 1.5px solid rgba(0, 255, 255, 0.6);
             color: white;
             font-size: 13px;
             outline: none;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             transition: 0.3s;
         }
 
         input[type="text"]:focus {
-            border-color: #00ffff;
-            box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
+            border-color: #ff0055;
+            box-shadow: 0 0 12px rgba(255, 0, 85, 0.4);
         }
 
+        /* ប៊ូតុង Download ថ្លា មានស៊ុមភ្លើង RGB រត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: linear-gradient(90deg, #2563eb, #0ea5e9);
+            background: rgba(14, 165, 233, 0.25);
             color: white;
             font-size: 15px;
             font-weight: 700;
-            border: 1.5px solid #00ffff;
+            border: 2px solid transparent;
+            background-image: linear-gradient(rgba(14, 165, 233, 0.25), rgba(14, 165, 233, 0.25)), linear-gradient(45deg, #ff0055, #00ff66, #00ffff, #aa00ff);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
             cursor: pointer;
             transition: 0.3s;
-            box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
-            margin-bottom: 14px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            margin-bottom: 12px;
+            animation: rgbGlowBtn 4s linear infinite;
+        }
+
+        @keyframes rgbGlowBtn {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
         }
 
         .download-btn:hover:not(:disabled) {
@@ -172,12 +173,12 @@ HTML_TEMPLATE = """
 
         .progress-wrapper {
             width: 100%;
-            height: 10px;
-            background: rgba(0, 0, 0, 0.4);
+            height: 9px;
+            background: rgba(0, 0, 0, 0.3);
             border-radius: 6px;
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.15);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .progress-fill {
@@ -189,7 +190,7 @@ HTML_TEMPLATE = """
 
         .status-pill {
             display: inline-block;
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(0, 0, 0, 0.25);
             padding: 4px 10px;
             border-radius: 12px;
             font-size: 11px;
@@ -201,27 +202,28 @@ HTML_TEMPLATE = """
         .result-container {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            margin-top: 10px;
-            max-height: 160px;
+            gap: 6px;
+            margin-top: 8px;
+            max-height: 140px;
             overflow-y: auto;
         }
 
         .save-link {
             display: block;
-            background: linear-gradient(90deg, #10b981, #059669);
+            background: rgba(16, 185, 129, 0.3);
             color: white;
             padding: 9px;
             border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
             font-size: 12px;
-            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+            border: 1px solid #10b981;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.2);
             transition: 0.3s;
         }
 
         .save-link:hover {
-            opacity: 0.9;
+            background: rgba(16, 185, 129, 0.6);
         }
 
         #bgFileInput { display: none; }
