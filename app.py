@@ -104,14 +104,14 @@ HTML_TEMPLATE = """
             color: #fbbf24;
         }
 
-        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុម RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុងប្ដូរ Background ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB តូចរត់ព័ទ្ធជុំវិញ */
         .settings-btn {
-            background: rgba(15, 12, 30, 0.2);
+            background: rgba(15, 12, 30, 0.15);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
             border: 2px solid transparent;
-            background-image: linear-gradient(rgba(15, 12, 30, 0.2), rgba(15, 12, 30, 0.2)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
+            background-image: linear-gradient(rgba(15, 12, 30, 0.15), rgba(15, 12, 30, 0.15)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
             background-origin: border-box;
             background-clip: padding-box, border-box;
             padding: 6px 12px;
@@ -141,19 +141,19 @@ HTML_TEMPLATE = """
             box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
         }
 
-        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់ មានស៊ុមភ្លើង RGB តូចរត់ព័ទ្ធជុំវិញ */
+        /* ប៊ូតុង Download ថ្លាដូចកញ្ចក់នៅកណ្ដាល មានស៊ុមភ្លើង RGB តូចរត់ព័ទ្ធជុំវិញ */
         .download-btn {
             width: 100%;
             padding: 12px;
             border-radius: 10px;
-            background: rgba(15, 12, 30, 0.2);
+            background: rgba(15, 12, 30, 0.15);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             color: white;
             font-size: 15px;
             font-weight: 700;
             border: 2px solid transparent;
-            background-image: linear-gradient(rgba(15, 12, 30, 0.2), rgba(15, 12, 30, 0.2)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
+            background-image: linear-gradient(rgba(15, 12, 30, 0.15), rgba(15, 12, 30, 0.15)), linear-gradient(45deg, #ff0055, #ff7700, #ffee00, #00ff66, #00ffff, #3366ff, #aa00ff);
             background-origin: border-box;
             background-clip: padding-box, border-box;
             cursor: pointer;
